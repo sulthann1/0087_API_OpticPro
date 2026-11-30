@@ -14,4 +14,6 @@ router.get('/auth/me', authenticate, ctl.me);
 // Rute khusus ADMIN untuk menguji 403 (fitur admin lain menyusul)
 router.get('/admin/ping', authenticate, requireRole('ADMIN'), (_req, res) => ok(res, { pong: true }));
 
+router.use('/frames', require('./frame'));
+
 module.exports = router;
