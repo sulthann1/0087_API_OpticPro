@@ -10,7 +10,10 @@
     "db:seed": "node scripts/seed.js",
     "db:reset": "node scripts/initDb.js --reset && node scripts/seed.js",
     "test:smoke": "node scripts/smokeTest.js",
-    "test:smoke2": "node scripts/smokeWeek2.js"
+    "test:smoke2": "node scripts/smokeWeek2.js",
+    "test:smoke3": "node scripts/smokeWeek3.js",
+    "test:smoke4": "node scripts/smokeWeek4.js",
+    "test:smoke5": "node scripts/smokeWeek5.js"
   },
   "keywords": [],
   "author": "",

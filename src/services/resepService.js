@@ -34,13 +34,21 @@ async function assertNotUsed(id) {
   if (used.rowCount) throw new HttpError(409, 'Resep sudah dipakai pada pesanan');
 }
 
-async function list(user, { q, page, limit, offset }) {
+async function list(user, { q, status, page, limit, offset }) {
   const params = [];
   const conds = [];
   if (!isAdmin(user)) { params.push(user.id); conds.push(`r.user_id = $${params.length}`); }
   if (q && String(q).trim()) {
     params.push(likePattern(q));
     conds.push(`(u.nama_lengkap ILIKE $${params.length} OR r.tanggal_periksa::text ILIKE $${params.length})`);
+  }
+  // Filter status untuk dashboard: ?status=Belum Terverifikasi
+  if (status) {
+    if (!['Belum Terverifikasi', 'Terverifikasi'].includes(status)) {
+      throw new HttpError(400, 'Data tidak valid', { status: 'Status harus Belum Terverifikasi atau Terverifikasi' });
+    }
+    params.push(status);
+    conds.push(`r.status_verifikasi = $${params.length}`);
   }
   const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
   const total = (
