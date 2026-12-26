@@ -24,4 +24,6 @@ router.use('/pesanan', require('./pesanan'));
 
 router.use('/jadwal', require('./jadwal'));
 
+router.use('/klaim', require('./klaim'));
+
 module.exports = router;
