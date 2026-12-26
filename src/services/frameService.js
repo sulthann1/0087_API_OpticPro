@@ -4,13 +4,22 @@ const { likePattern } = require('../utils/params');
 const { validateFrame } = require('../validators/frame');
 const storage = require('./storageService');
 
-async function list({ q, page, limit, offset }) {
+async function list({ q, stokMaks, page, limit, offset }) {
   const params = [];
-  let where = '';
+  const conds = [];
   if (q && String(q).trim()) {
     params.push(likePattern(q));
-    where = 'WHERE merk ILIKE $1 OR nama_model ILIKE $1 OR bahan ILIKE $1';
+    const n = params.length;
+    conds.push(`(merk ILIKE $${n} OR nama_model ILIKE $${n} OR bahan ILIKE $${n})`);
   }
+  // Filter stok menipis untuk dashboard: ?stok_maks=3
+  if (stokMaks !== undefined && stokMaks !== '') {
+    const n = Number(stokMaks);
+    if (!Number.isInteger(n) || n < 0) throw new HttpError(400, 'Data tidak valid', { stok_maks: 'Harus bilangan bulat 0 atau lebih' });
+    params.push(n);
+    conds.push(`stok <= $${params.length}`);
+  }
+  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
   const total = (await pool.query(`SELECT count(*)::int AS n FROM katalog_frame ${where}`, params)).rows[0].n;
   const items = (
     await pool.query(
