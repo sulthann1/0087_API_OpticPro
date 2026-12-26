@@ -3,6 +3,7 @@ const ctl = require('../controllers/authController');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { ok } = require('../utils/response');
 const resepCtl = require('../controllers/resepController');
+const dashboardCtl = require('../controllers/dashboardController');
 
 router.get('/health', (_req, res) => ok(res, { status: 'ok' }, 'OpticPro API berjalan'));
 
@@ -17,6 +18,8 @@ router.get('/customers', authenticate, requireRole('ADMIN'), resepCtl.customers)
 
 // Rute khusus ADMIN untuk menguji 403 (fitur admin lain menyusul)
 router.get('/admin/ping', authenticate, requireRole('ADMIN'), (_req, res) => ok(res, { pong: true }));
+
+router.get('/admin/ringkasan', authenticate, requireRole('ADMIN'), dashboardCtl.ringkasan);
 
 router.use('/frames', require('./frame'));
 
